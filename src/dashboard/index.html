@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Road Accident Detection — Live Monitor</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot" id="conn-dot"></span>
+      <h1>Road Accident Detection</h1>
+      <span class="badge" id="conn-badge">CONNECTING</span>
+    </div>
+    <div class="controls">
+      <select id="video-select" class="select"></select>
+      <button id="btn-switch" class="btn">Load Video</button>
+      <button id="btn-debug" class="btn">Debug Overlay: ON</button>
+      <button id="btn-heatmap" class="btn">Risk Heatmap: OFF</button>
+      <button id="btn-sound" class="btn">Alert Chime: ON</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="feed-panel">
+      <div class="video-wrap">
+        <img id="live-feed" src="/api/stream/cam_main" alt="Live camera feed" />
+      </div>
+      <div class="metrics-bar">
+        <span>Source: <strong id="m-source">cam_main</strong></span>
+        <span>FPS: <strong id="m-fps">0.0</strong></span>
+        <span>Latency: <strong id="m-lat">0.0 ms</strong></span>
+        <span>Tracks: <strong id="m-tracks">0</strong></span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Incidents</div>
+          <div class="stat-value" id="stat-total">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">High Severity</div>
+          <div class="stat-value high" id="stat-high">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Near-Misses</div>
+          <div class="stat-value warn" id="stat-nearmiss">0</div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="incidents-panel">
+      <div class="panel-header">
+        <h2>Incidents</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="muted" id="incident-count">0 recorded</span>
+          <button id="btn-clear" class="btn">Clear</button>
+        </div>
+      </div>
+      <div id="incident-list" class="incident-list"></div>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-content">
+      <button id="modal-close" class="modal-close">&times;</button>
+      <h2 id="modal-title">Incident Detail</h2>
+      <div id="modal-meta" class="modal-meta"></div>
+      <div class="modal-media">
+        <video id="modal-video" controls playsinline class="hidden"></video>
+        <img id="modal-snap" alt="Incident snapshot" />
+      </div>
+      <div id="modal-actions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

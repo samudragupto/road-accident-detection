@@ -1,0 +1,1 @@
+"""Multi-frame crash vs. normal crop verifier."""

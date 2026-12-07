@@ -1,0 +1,19 @@
+# Environments & Python caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Training & runtime outputs
+runs/
+outputs/
+tools/
+*.db
+
+# Large / local datasets & auto-downloaded base weights
+data/verifier_smoke/
+data/verifier_dataset/
+data/eval_clips/
+yolo11s-cls.pt
+models/yolo11s.pt
+models/yolo11s-pose.pt

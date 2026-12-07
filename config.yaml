@@ -1,0 +1,95 @@
+# Road Accident Detection System — Central Configuration
+# Every threshold, source, model path, and feature toggle lives here so you can
+# tune on demo day without touching code.
+
+sources:
+  - id: cam_main
+    name: "Main Demo Camera"
+    location: "Demo Desk"
+    # uri can be:
+    #   - integer string or int ("0") for USB/laptop webcam
+    #   - "rtsp://..." or "http://..." for phone IP cam or MediaMTX RTSP loop
+    #   - "https://www.youtube.com/watch?v=..." for YouTube Live
+    #   - "data/samples/traffic.mp4" for a saved video file
+    uri: "data/samples/crash_bridge_1.mp4"
+    # mode: "live" (webcam/RTSP/HTTP/YouTube), "simulate_live" (file at native FPS), "offline" (every frame)
+    mode: "simulate_live"
+    loop: true
+    # Normalized ROI [x1, y1, x2, y2] in 0.0..1.0 to crop out screen bezels/glare (null = full frame)
+    roi: null
+    reconnect_initial_sec: 1.0
+    reconnect_max_sec: 15.0
+    enabled: true
+
+capture:
+  pre_event_seconds: 10.0
+  post_event_seconds: 10.0
+  buffer_fps: 25.0
+  jpeg_quality: 80          # Keeps 10s rolling buffer ~30-60 MB in RAM instead of ~2 GB raw
+  max_width: 1280           # Downscale frames wider than this before buffering/inference
+
+detector:
+  model_path: "models/yolo11s.pt"   # Auto-downloads from Ultralytics if not present locally
+  engine_path: null                 # Optional TensorRT .engine path for FP16 speedup
+  half: true                        # PyTorch FP16 inference on CUDA (always works on RTX 4060)
+  imgsz: 640
+  conf: 0.35
+  iou: 0.50
+  # COCO classes: 0=person, 1=bicycle, 2=car, 3=motorcycle, 5=bus, 7=truck
+  classes: [0, 1, 2, 3, 5, 7]
+  tracker: "bytetrack.yaml"         # "bytetrack.yaml" (faster) or "botsort.yaml" (stronger re-ID)
+  track_history_seconds: 4.0        # How many seconds of kinematics history to retain per track
+
+motion:
+  # All motion thresholds are scale-free (normalized by box diagonal) and use capture timestamps
+  min_speed_for_heading: 0.15       # lengths/sec below which heading is considered noisy
+  ema_alpha: 0.4                    # Exponential moving average smoothing for velocity
+  convergence_dist_norm: 1.2        # Max distance (in mean box diagonals) to consider pair interacting
+  closing_speed_norm: 0.35          # Min closing rate (lengths/sec) for convergence cue
+  abrupt_decel_norm: 2.6            # Sudden speed drop (lengths/sec^2)
+  abrupt_heading_deg: 35.0          # Sudden heading deflection (degrees)
+  stationary_speed_norm: 0.12       # Speed below which vehicle is treated as stopped
+  aspect_ratio_delta: 0.35          # Relative change in w/h indicating rollover / fallen 2-wheeler
+  window_seconds: 1.5               # Time window for cues to agree
+
+verifier:
+  enabled: true
+  model_path: "models/verifier_cls.pt"
+  num_frames: 5
+  crash_prob_threshold: 0.65
+  localizer_path: "models/accident_localizer.pt"
+  localizer_conf: 0.30
+
+events:
+  candidate_ttl_sec: 3.0
+  confirm_frames: 4
+  cooldown_sec: 15.0                # Prevents duplicate alerts for the same crash
+  cooldown_dist_norm: 2.0
+
+features:
+  debug_overlay: true
+  near_miss: false
+  hit_and_run: false
+  pose_severity: false
+  fire_smoke: false
+  vlm_report: false
+  secondary_warning: false
+  emergency_timing: false
+
+alerts:
+  desktop_toast: true               # Windows 11 desktop notification popup on confirmed crash
+  sound_alarm: true                 # Plays Windows alert sound on confirmed crash
+  webhook_url: null                 # Optional Discord / Slack / ntfy.sh / custom HTTP POST URL
+  log_path: "outputs/alerts.log"
+
+storage:
+  db_path: "outputs/incidents.db"
+  clips_dir: "outputs/clips"
+  snapshots_dir: "outputs/snapshots"
+  reports_dir: "outputs/reports"
+  calibrations_dir: "data/calibrations"
+
+server:
+  host: "127.0.0.1"
+  port: 8000
+  mjpeg_quality: 80
